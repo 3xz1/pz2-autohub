@@ -306,7 +306,7 @@ view = open_hud(lua)
 check(view.sLoaded == AUTOHUB_PAGE, f"takes over the game's HUD, got {view.sLoaded}")
 hello = events(lua, "PZ2AutoHub_Hello")
 check(len(hello) == 1, "one hello")
-check(hello and hello[0][1][:2] == ["1.7.2", "Lions"], f"hello: version and park name, got {hello}")
+check(hello and hello[0][1][:2] == ["1.7.3", "Lions"], f"hello: version and park name, got {hello}")
 check(hello and hello[0][1][2:] == ["", "ok"], f"hello: nothing kept yet, got {hello and hello[0][1][2:]}")
 want_args = {
     "PZ2AutoHub_SetAuto": 1, "PZ2AutoHub_SetSiblings": 1, "PZ2AutoHub_SetKinds": 1, "PZ2AutoHub_SetKindCfg": 1, "PZ2AutoHub_SetInterval": 1,
@@ -451,7 +451,7 @@ for order in (["Ess", "AutoHub"], ["AutoHub", "Ess"], ["Ess", "AutoHub", "Guardi
     lua.execute("sent = {}")
     view.Fire(view, "PZ2AutoHub_HelloAgain", 1)
     hello = events(lua, "PZ2AutoHub_Hello")
-    check(len(hello) == 1 and hello[0][1][:2] == ["1.7.2", "Lions"], f"{tag}: HelloAgain answers with a hello, got {hello}")
+    check(len(hello) == 1 and hello[0][1][:2] == ["1.7.3", "Lions"], f"{tag}: HelloAgain answers with a hello, got {hello}")
 
 # overlay not ready: Essentials keeps its page, AutoHub stays out of it
 lua = boot(["Ess", "AutoHub"])
@@ -460,6 +460,51 @@ view = open_hud(lua)
 scripts = [a[0] for _, a in events(lua, "PZ2HUD_Scripts")]
 check(view.sLoaded == ESS_PAGE and scripts and "pz2autohub" not in scripts[0], f"no probe: not registered as ready, got {scripts}")
 check(not events(lua, "PZ2AutoHub_Hello"), "no probe: no hello")
+
+# --- HUD.html left to the BEAST mod loader (1.7.3) -------------------------
+BEAST_FAKE = r"""
+hooks = {}
+package.loaded["database.pz2autohubluadatabase"].AddContentToCall(hooks)
+function beast_setup(bRegisters)
+  for _, entry in ipairs(hooks) do
+    if entry.AddBEASTMod then
+      entry.AddBEASTMod(function(t) mod = t; return bRegisters and {} or nil end)
+    end
+  end
+end
+"""
+
+
+def hud_with_beast(registers, address="coui://UIGameface/HUD.html"):
+    lua = boot(["AutoHub"])
+    lua.execute(BEAST_FAKE)
+    lua.globals().beast_setup(registers)
+    return lua, open_hud(lua, address)
+
+
+lua, view = hud_with_beast(True)
+mod = lua.globals().mod
+core = lua.eval('package.loaded["pz2autohub.core"]')
+check(mod.name == "PZ2AutoHub" and mod.version == core.sVersion, "BEAST: registers name and version")
+check(list(mod.park.scripts.values()) == ["js/mods/pz2autohub/main.js"], "BEAST: loads main.js in the park")
+check(view.sLoaded == "coui://UIGameface/HUD.html", f"BEAST: the game's page is left to it, got {view.sLoaded}")
+mod.onPage(view, "hub")
+check(not names(lua), f"BEAST: the main menu's page isn't ours, got {names(lua)}")
+mod.onPage(view, "park")
+check(names(lua).count("PZ2AutoHub_Hello") == 1, f"BEAST: one hello on its page, got {names(lua)}")
+lua.execute("sent = {}")
+view.Fire(view, "PZ2AutoHub_HelloAgain", 1)
+view.Fire(view, "PZ2AutoHub_Diagnose", "", "")
+check("PZ2AutoHub_Hello" in names(lua), "BEAST: main.js, loaded late, gets its hello")
+logs = [a[0] for _, a in events(lua, "PZ2AutoHub_Log")]
+check(any("HUD: on BEAST's page" in s for s in logs), f"BEAST: Diagnose names it, got {logs[:2]}")
+view.Shutdown(view)
+check(core.oHUDUI is None, "BEAST: a closed page is forgotten")
+
+lua, view = hud_with_beast(True, GUARDIAN_PAGE)
+check(view.sLoaded == AUTOHUB_PAGE, f"BEAST: another mod's page is still taken over, got {view.sLoaded}")
+lua, view = hud_with_beast(False)
+check(view.sLoaded == AUTOHUB_PAGE, f"BEAST skips AutoHub: takes over the game's page, got {view.sLoaded}")
 
 print(f"{OKS} ok, {FAILS} failed")
 sys.exit(1 if FAILS else 0)

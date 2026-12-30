@@ -1,4 +1,4 @@
-# AutoHub for Planet Zoo 2 (version 1.7.2)
+# AutoHub for Planet Zoo 2 (version 1.7.3)
 
 Finds related animals living together and moves them out (to Animal
 Storage, by Quick Trade or by Quick Release), or puts the young ones on
@@ -183,11 +183,16 @@ is still loading"; check again a few seconds later.
   "Mods" box in the Esc menu.
 - Works alongside Mike's QoL Toolbox: both share the in-park screen,
   in any install order.
+- Works alongside the BEAST mod loader and its mods: all share the
+  in-park screen.
 - Settings are kept in your player profile, for all parks, and survive
   a game restart.
 - The panel follows the game's UI scale and screen size.
 
 ## Changes
+
+### 1.7.3
+- Added support for the BEAST mod loader.
 
 ### 1.7.2
 - Fixed: every vivarium animal was read as male, so brother + sister pairs in vivariums were never found (and never got contraception). AutoHub now reads the sex the way the game's vivarium panel does.
