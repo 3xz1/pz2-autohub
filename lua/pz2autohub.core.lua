@@ -33,7 +33,7 @@ local math      = global.math
 
 local Core = module(...)
 
-Core.sVersion = "1.7.2"
+Core.sVersion = "1.7.3"
 Core.bBooted = false
 
 Core.sOverlayName = "PZ2AutoHubUI"
@@ -417,6 +417,10 @@ Core._TakeOver = function(self, oUI)
 	if self:_JoinSharedPage(oUI, sAddress) then
 		return
 	end
+	if self.bBEAST and sAddress == "coui://UIGameface/HUD.html" then
+		self.sHUDState = "left " .. sAddress .. " to BEAST"
+		return
+	end
 	if not self.tReplaceableHUDs[sAddress] then
 		return
 	end
@@ -449,6 +453,39 @@ Core._TakeOver = function(self, oUI)
 				return fnOld(...)
 			end
 		end
+	end
+end
+
+-----------------------------------------------------------------------
+-- the BEAST mod loader (https://github.com/bendoerr-planetzoo2-mods/BEAST)
+--
+-- BEAST replaces HUD.html with a page that loads all its mods. Our Load hook
+-- runs before BEAST's: if we took HUD.html, those mods wouldn't load.
+-----------------------------------------------------------------------
+Core.bBEAST = false -- registered with BEAST
+
+-- fnAdd returns nil if this BEAST version doesn't suit needsBEAST.
+Core.RegisterWithBEAST = function(self, fnAdd)
+	self.bBEAST = fnAdd({
+		name = "PZ2AutoHub",
+		version = self.sVersion,
+		needsBEAST = "1.0",
+		park = { scripts = { "js/mods/pz2autohub/main.js" } },
+		onPage = function(oView, sWhere)
+			if sWhere == "park" then
+				self:_OnBEASTPage(oView)
+			end
+		end,
+	}) ~= nil
+end
+
+Core._OnBEASTPage = function(self, oView)
+	self.oHUDUI = oView
+	self.bHUDIsModded = true
+	self.sHUDState = "on BEAST's page"
+	local bOk, sErr = pcall(self._OnHUDReady, self, oView)
+	if not bOk then
+		trace("HUD ready failed: " .. tostring(sErr))
 	end
 end
 

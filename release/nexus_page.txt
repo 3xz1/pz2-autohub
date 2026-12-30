@@ -79,7 +79,7 @@ Newborns living with their mother or father of the other sex (or a brother or si
 [b]Uninstall:[/b] delete [i]Planet Zoo 2\Win64\ovldata\PZ2AutoHub[/i].
 
 [size=4][b]Compatibility[/b][/size]
-Works alongside [b]Guardian[/b] (they share the in-park screen and the "Mods" box in the Esc menu) [b]Mike's QoL Toolbox[/b], [b]PZ2 Essentials[/b] and [b]More Path Stamp Sizes[/b] (any install order). No game files are changed. The only thing written is AutoHub's own small entry in your player profile; nothing goes into park saves or online saves.
+Works alongside [b]Guardian[/b] (they share the in-park screen and the "Mods" box in the Esc menu) [b]Mike's QoL Toolbox[/b], [b]PZ2 Essentials[/b] and [b]More Path Stamp Sizes[/b] (any install order), and the [b]BEAST[/b] mod loader and its mods. No game files are changed. The only thing written is AutoHub's own small entry in your player profile; nothing goes into park saves or online saves.
 
 [size=4][b]New in 1.7.0[/b][/size]
 [list]
@@ -96,6 +96,10 @@ Please open the panel, open the habitat in question, click [b]Diagnose[/b] (Log 
 [i]Unofficial fan mod, not affiliated with Frontier Developments.[/i]
 
 === CHANGELOG (Nexus "Changelogs" tab, one entry per version) ===
+[b]1.7.3[/b]
+[list]
+[*]Added support for the BEAST mod loader.
+[/list]
 [b]1.7.2[/b]
 [list]
 [*]Fixed: every vivarium animal was read as male, so brother + sister pairs in vivariums were never found (and never got contraception). AutoHub now reads the sex the way the game's vivarium panel does.
